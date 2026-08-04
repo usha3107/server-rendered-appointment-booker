@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Scheduled Appointments - Appointment Booker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Scheduled Appointments</h1>
+        <p class="page-subtitle">Manage, reschedule, or cancel your upcoming bookings.</p>
+    </div>
+    <a href="{% url 'appointment_new' %}" class="btn btn-primary" id="btn-schedule-new">
+        + Schedule Appointment
+    </a>
+</div>
+
+{% if appointments %}
+<div class="card shadow">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Subject</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in appointments %}
+                <tr>
+                    <td>#{{ app.id }}</td>
+                    <td class="font-weight-600">{{ app.subject }}</td>
+                    <td>{{ app.datetime|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if app.status == 'Scheduled' %}
+                            <span class="status-badge status-scheduled">Scheduled</span>
+                        {% else %}
+                            <span class="status-badge status-cancelled">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-cells">
+                        {% if app.status == 'Scheduled' %}
+                            <a href="{% url 'appointment_edit' app.id %}" class="btn-sm btn-outline-primary">Reschedule</a>
+                            <form action="{% url 'appointment_cancel' app.id %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted">No actions</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state card shadow">
+    <div class="empty-icon">📅</div>
+    <h3>No Appointments Found</h3>
+    <p>You haven't scheduled any appointments yet. Click below to create your first appointment.</p>
+    <a href="{% url 'appointment_new' %}" class="btn btn-primary">Schedule Now</a>
+</div>
+{% endif %}
+{% endblock %}
